@@ -14,6 +14,8 @@ const DELAY_BEFORE_SHOW = 8000;  // 8 seconds after track change
 const FADE_DURATION = 500;       // 0.5 second fade
 const VISIBLE_DURATION = 3000;   // 3 seconds visible
 
+const DEBUG = false;
+
 // Initialize settings
 chrome.storage.sync.get(['enabled'], function (result) {
   isEnabled = result.enabled !== false;
@@ -35,7 +37,9 @@ chrome.storage.onChanged.addListener((changes, namespace) => {
 });
 
 function init() {
-  console.log('Spotify MTV Overlay V1 initialized');
+  if (DEBUG) {
+    console.log('Spotify MTV Overlay V1 initialized');
+  }
   createOverlay();
   startTracking();
 }
@@ -265,26 +269,34 @@ function scheduleOverlay(trackInfo) {
   overlayElement.classList.remove('visible');
   overlayElement.classList.add('hidden');
 
-  console.log('Track changed, scheduling overlay:', trackInfo);
+  if (DEBUG) {
+    console.log('Track changed, scheduling overlay:', trackInfo);
+  }
 
   // Schedule show at 8 seconds
   showTimeout = setTimeout(() => {
     // Check if still in video mode before showing
     if (!isInVideoMode()) {
-      console.log('Not in video mode, skipping overlay');
+      if (DEBUG) {
+        console.log('Not in video mode, skipping overlay');
+      }
       return;
     }
 
     updateOverlayContent(trackInfo);
     overlayElement.classList.remove('hidden');
     overlayElement.classList.add('visible');
-    console.log('Showing overlay');
+    if (DEBUG) {
+      console.log('Showing overlay');
+    }
 
     // Schedule hide after 3 seconds
     hideTimeout = setTimeout(() => {
       overlayElement.classList.remove('visible');
       overlayElement.classList.add('hidden');
-      console.log('Hiding overlay');
+      if (DEBUG) {
+        console.log('Hiding overlay');
+      }
     }, VISIBLE_DURATION);
 
   }, DELAY_BEFORE_SHOW);
@@ -300,7 +312,9 @@ function startTracking() {
     const trackKey = `${trackInfo.artist}|${trackInfo.song}`;
 
     if (trackInfo.artist && trackInfo.song && trackKey !== lastTrackKey) {
-      console.log('Track changed:', trackInfo);
+      if (DEBUG) {
+        console.log('Track changed:', trackInfo);
+      }
       lastTrackKey = trackKey;
       scheduleOverlay(trackInfo);
     }
@@ -318,7 +332,9 @@ function startTracking() {
 
 // Listen for fullscreen changes
 document.addEventListener('fullscreenchange', () => {
-  console.log('Fullscreen changed:', !!document.fullscreenElement);
+  if (DEBUG) {
+    console.log('Fullscreen changed:', !!document.fullscreenElement);
+  }
   // If entering fullscreen and we have track info, reschedule overlay
   if (document.fullscreenElement && lastTrackKey) {
     const trackInfo = getCurrentTrackInfo();
