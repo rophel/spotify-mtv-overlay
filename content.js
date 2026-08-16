@@ -170,15 +170,6 @@ function isInVideoMode() {
     return true;
   }
 
-  // Check for Spotify's "Expand Now Playing" view
-  // This view has a specific structure - the main content area shows the video
-  const expandedViewIndicators = [
-    // The video player takes up the main content area
-    '[data-testid="video-player"]',
-    // Or look for the Cinema mode / expanded player container
-    '.Root__now-playing-bar',
-  ];
-
   // Check if there's a large video element visible
   const videoElement = document.querySelector('video');
   if (videoElement) {
