@@ -8,6 +8,7 @@ let trackingInterval = null;
 let initialTrackingTimeout = null;
 let positionInterval = null;
 let isEnabled = true;
+let cachedVideoElement = null;
 
 // Timing constants (in milliseconds)
 const DELAY_BEFORE_SHOW = 8000;  // 8 seconds after track change
@@ -66,10 +67,17 @@ function startPositionTracking() {
   positionInterval = setInterval(updateOverlayPosition, 100);
 }
 
+function getVideoElement() {
+  if (!cachedVideoElement || !cachedVideoElement.isConnected) {
+    cachedVideoElement = document.querySelector('video');
+  }
+  return cachedVideoElement;
+}
+
 function updateOverlayPosition() {
   if (!overlayElement) return;
 
-  const videoElement = document.querySelector('video');
+  const videoElement = getVideoElement();
   if (!videoElement) return;
 
   const rect = videoElement.getBoundingClientRect();
@@ -180,7 +188,7 @@ function isInVideoMode() {
   ];
 
   // Check if there's a large video element visible
-  const videoElement = document.querySelector('video');
+  const videoElement = getVideoElement();
   if (videoElement) {
     const rect = videoElement.getBoundingClientRect();
     // If video is larger than 400x300, consider it "expanded"
