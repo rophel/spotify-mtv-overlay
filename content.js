@@ -15,24 +15,26 @@ const FADE_DURATION = 500;       // 0.5 second fade
 const VISIBLE_DURATION = 3000;   // 3 seconds visible
 
 // Initialize settings
-chrome.storage.sync.get(['enabled'], function (result) {
-  isEnabled = result.enabled !== false;
-  if (isEnabled) {
-    init();
-  }
-});
-
-// Listen for settings changes
-chrome.storage.onChanged.addListener((changes, namespace) => {
-  if (changes.enabled) {
-    isEnabled = changes.enabled.newValue;
+if (typeof chrome !== 'undefined' && chrome.storage) {
+  chrome.storage.sync.get(['enabled'], function (result) {
+    isEnabled = result.enabled !== false;
     if (isEnabled) {
       init();
-    } else {
-      removeOverlay();
     }
-  }
-});
+  });
+
+  // Listen for settings changes
+  chrome.storage.onChanged.addListener((changes, namespace) => {
+    if (changes.enabled) {
+      isEnabled = changes.enabled.newValue;
+      if (isEnabled) {
+        init();
+      } else {
+        removeOverlay();
+      }
+    }
+  });
+}
 
 function init() {
   console.log('Spotify MTV Overlay V1 initialized');
@@ -317,13 +319,23 @@ function startTracking() {
 }
 
 // Listen for fullscreen changes
-document.addEventListener('fullscreenchange', () => {
-  console.log('Fullscreen changed:', !!document.fullscreenElement);
-  // If entering fullscreen and we have track info, reschedule overlay
-  if (document.fullscreenElement && lastTrackKey) {
-    const trackInfo = getCurrentTrackInfo();
-    if (trackInfo.artist && trackInfo.song) {
-      scheduleOverlay(trackInfo);
+if (typeof document !== 'undefined') {
+  document.addEventListener('fullscreenchange', () => {
+    console.log('Fullscreen changed:', !!document.fullscreenElement);
+    // If entering fullscreen and we have track info, reschedule overlay
+    if (document.fullscreenElement && lastTrackKey) {
+      const trackInfo = getCurrentTrackInfo();
+      if (trackInfo.artist && trackInfo.song) {
+        scheduleOverlay(trackInfo);
+      }
     }
-  }
-});
+  });
+}
+
+// Export for testing
+if (typeof module !== 'undefined') {
+  module.exports = {
+    isInVideoMode,
+    setOverlayElement: (el) => { overlayElement = el; }
+  };
+}
