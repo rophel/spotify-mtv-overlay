@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Benchmark</title>
+</head>
+<body>
+  <video style="width: 500px; height: 400px;"></video>
+  <script>
+    const iterations = 100000;
+
+    // Baseline: querySelector inside loop
+    const startBaseline = performance.now();
+    for (let i = 0; i < iterations; i++) {
+      const videoElement = document.querySelector('video');
+      if (!videoElement) continue;
+      const rect = videoElement.getBoundingClientRect();
+    }
+    const endBaseline = performance.now();
+
+    // Optimized: cached querySelector outside loop
+    const cachedVideo = document.querySelector('video');
+    const startOptimized = performance.now();
+    for (let i = 0; i < iterations; i++) {
+      if (!cachedVideo) continue;
+      const rect = cachedVideo.getBoundingClientRect();
+    }
+    const endOptimized = performance.now();
+
+    console.log(`Baseline (querySelector): ${(endBaseline - startBaseline).toFixed(2)} ms`);
+    console.log(`Optimized (cached): ${(endOptimized - startOptimized).toFixed(2)} ms`);
+  </script>
+</body>
+</html>
